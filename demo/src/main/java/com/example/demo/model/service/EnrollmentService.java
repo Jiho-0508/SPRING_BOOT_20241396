@@ -12,17 +12,16 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
-import org.springframework.context.ApplicationEventPublisher;
 //import org.springframework.messaging.simp.SimpMessagingTemplate;
 
 import com.example.demo.model.domain.Enrollment;
 import com.example.demo.model.domain.Member;
 import com.example.demo.model.domain.Post;
 import com.example.demo.model.dto.SeatMessage;
+import com.example.demo.model.dto.Notification;
 import com.example.demo.model.repository.EnrollmentRepository;
 import com.example.demo.model.repository.MemberRepository;
 import com.example.demo.model.repository.PostRepository;
-import com.example.demo.model.dto.Notification;
 
 @Service // [11주차] 단계 4 : 신청 서비스
 public class EnrollmentService {
@@ -62,12 +61,26 @@ public class EnrollmentService {
         // 신청한 모집글 가져오기
         Post post = enrollment.getPost();
 
+        // 신청한 회원 가져오기
+        Member member = enrollment.getMember();
+
         // 신청 내역 삭제
         enrollmentRepository.delete(enrollment);
 
         // 모집글의 신청 인원 1명 감소
         // @Transactional에 의한 변경 감지로 자동 반영
         post.setAppliedCount(post.getAppliedCount() - 1);
+
+        // [12주차 연습문제 ①] 남은 자리 실시간 알림 이벤트
+        eventPublisher.publishEvent(SeatMessage.from(post));
+
+        // [12주차 연습문제 ①] 모집글 작성자에게 신청 취소 알림
+        String writer = post.getAuthor().getUsername();
+        if (!writer.equals(username)) {
+            eventPublisher.publishEvent(new Notification(writer,
+                    member.getName() + "님이 '" + post.getTitle() + "' 신청을 취소했습니다.",
+                    post.getId()));
+        }
     }
 
     // 단계 4 : 바구니의 모집글을 한 번에 신청 확정
