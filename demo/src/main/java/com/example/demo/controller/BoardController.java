@@ -38,14 +38,11 @@ public class BoardController {
 
         // 현재 페이지의 게시글 목록
         model.addAttribute("posts", posts.getContent());
-
         // 페이징 정보
         model.addAttribute("page", posts);
-
         // 검색어와 검색 조건 유지
         model.addAttribute("keyword", keyword);
         model.addAttribute("type", type);
-
         return "board/list";
     }
 

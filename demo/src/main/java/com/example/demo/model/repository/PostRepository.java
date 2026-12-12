@@ -37,7 +37,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
 
     boolean existsByAuthor(Member author);
 
-    // [13주차] 단계 3 : 비관적 잠금 = SELECT ... FOR UPDATE (먼저 잡은 트랜잭션이 끝날 때까지 다른 트랜잭션은
+    // [13주차] 비관적 잠금 = SELECT ... FOR UPDATE (먼저 잡은 트랜잭션이 끝날 때까지 다른 트랜잭션은
     // 기다린다)
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT p FROM Post p WHERE p.id = :id")
