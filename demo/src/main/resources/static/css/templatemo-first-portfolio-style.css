@@ -521,7 +521,7 @@ strong {
 .hero-image {
   position: absolute;
   z-index: 22;
-  top: 0;
+  top: -70px;
   width: 100%;
   min-width: 550px;
 }
